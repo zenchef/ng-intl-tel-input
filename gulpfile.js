@@ -18,14 +18,8 @@ var ngAnnotate = require('gulp-ng-annotate');
 var concat = require('gulp-concat');
 var header = require('gulp-header');
 var runSequence = require('run-sequence');
-var KarmaServer = require('karma').Server;
-var serverFactory = require('spa-server');
-var deploy = require('gulp-gh-pages');
-var ncp = require('ncp').ncp;
 
 const SCRIPT_PATH = './src/scripts/module.js';
-const DEPLOY_TEMP_PATH = './.deploy';
-const DEMO_PATH = './demo';
 
 
 //=========//
@@ -76,81 +70,7 @@ gulp.task('build:scripts:watch', function () {
 
 gulp.task('watch', ['build:scripts:watch']);
 
-gulp.task('start', ['demo:server', 'watch']);
-
-
-//======//
-// TEST //
-//======//
-
-gulp.task('test', function (done) {
-  new KarmaServer({
-    configFile: __dirname + '/karma.conf.js',
-    singleRun: true
-  }, done).start();
-});
-
-
-//======//
-// DEMO //
-//======//
-
-gulp.task('demo:server', function () {
-  var server = serverFactory.create({
-    path: './demo',
-    port: 1337
-  });
-  server.start();
-});
-
-gulp.task('demo:deploy', function (done) {
-  runSequence(
-    'demo:deploy:before',
-    'demo:deploy:actual',
-    'demo:deploy:after',
-    done
-  );
-});
-
-gulp.task('demo:deploy:actual', function () {
-  console.log('Starting to deploy files...');
-  return gulp.src(DEPLOY_TEMP_PATH + '/**/*')
-    .pipe(deploy())
-  ;
-});
-
-gulp.task('demo:deploy:before', function (done) {
-
-  // Clearing temp directories and making a temp copy.
-  deployClearTemp()
-    .then(function () {
-        makeTempCopy(done);
-    })
-  ;
-
-
-  /**
-   * Makes a temporary copy of the demos directory with symlinks resolved.
-   *
-   * @param {function} callback
-   */
-  function makeTempCopy (callback) {
-    ncp(DEMO_PATH, DEPLOY_TEMP_PATH, {
-      dereference: true
-    }, function (error) {
-      if (error) {
-        return console.error(error);
-      }
-      console.log('Temporary copy created!');
-      callback();
-    });
-  }
-
-});
-
-gulp.task('demo:deploy:after', function () {
-  return deployClearTemp();
-});
+gulp.task('start', ['watch']);
 
 
 //==============//
@@ -160,11 +80,3 @@ gulp.task('demo:deploy:after', function () {
 gulp.task('default', function (done) {
   runSequence('build', done);
 });
-
-
-/**
- * Clears temp directory.
- */
-function deployClearTemp () {
-  return del([DEPLOY_TEMP_PATH, './.publish']);
-}
