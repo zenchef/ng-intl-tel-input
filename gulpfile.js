@@ -70,8 +70,6 @@ gulp.task('build:scripts:watch', function () {
 
 gulp.task('watch', ['build:scripts:watch']);
 
-gulp.task('start', ['watch']);
-
 
 //==============//
 // DEFAULT TASK //
