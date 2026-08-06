@@ -182,12 +182,9 @@ Fork, clone, create a feature branch, implement your feature, cover it with test
 
 Run:
 
-- `npm i` to initialize the project
-- `npm i -g gulp` to install Gulp
+- `yarn install` to initialize the project (this repo pins dependency resolutions in `package.json`, which only Yarn honors — do not use `npm i`)
+- `yarn global add gulp` to install Gulp
 - `gulp build` to re-build the dist files
-- `gulp test` or `karma start` to test the code
-- `gulp start` to run demo server and watches
-- `gulp demo:deploy` to deploy the demo on GitHub Pages
 
 Do not add dist files to the PR itself.
 We will re-compile the module manually each time before releasing.
